@@ -2,18 +2,18 @@
     "name": "mojolicious",
     "displayName": "Mojolicious",
     "description": "VS Code support for Mojolicious Template syntax",
-    "version": "1.9.0",
+    "version": "2.0.0",
     "publisher": "kraih",
     "repository": {
         "type": "git",
         "url": "https://github.com/kraih/vscode-mojo"
     },
     "engines": {
-        "vscode": "^1.5.0"
+        "vscode": "^1.75.0"
     },
     "license": "MIT",
     "categories": [
-        "Languages"
+        "Programming Languages"
     ],
     "keywords": [
         "mojolicious",
@@ -25,20 +25,11 @@
         "color": "#ffffff",
         "theme": "light"
     },
+    "scripts": {
+        "test": "node --test"
+    },
     "contributes": {
         "languages": [
-            {
-                "id": "perl+mojolicious",
-                "aliases": [
-                    "Perl (Mojolicious)",
-                    "Perl+Mojolicious"
-                ],
-                "extensions": [
-                    ".ep",
-                    ".epl"
-                ],
-                "configuration": "./language-configuration.json"
-            },
             {
                 "id": "mojolicious",
                 "aliases": [
@@ -49,25 +40,27 @@
                 "extensions": [
                     ".ep",
                     ".epl",
-                    ".html.ep",
-                    ".html.epl"
+                    ".mt"
                 ],
                 "configuration": "./language-configuration.json"
             }
         ],
         "grammars": [
             {
-                "language": "perl+mojolicious",
-                "scopeName": "source.perl.mojolicious",
-                "path": "./syntaxes/Perl+Mojolicious.tmLanguage"
-            },
-            {
                 "language": "mojolicious",
                 "scopeName": "text.html.mojolicious",
-                "path": "./syntaxes/Mojolicious.tmLanguage"
+                "path": "./syntaxes/mojolicious.tmLanguage.json",
+                "embeddedLanguages": {
+                    "source.perl": "perl",
+                    "source.css": "css",
+                    "source.js": "javascript"
+                }
             }
         ]
     },
-    "dependencies": {
+    "devDependencies": {
+        "tm-grammars": "^1.34.5",
+        "vscode-oniguruma": "^2.0.1",
+        "vscode-textmate": "^9.4.1"
     }
 }

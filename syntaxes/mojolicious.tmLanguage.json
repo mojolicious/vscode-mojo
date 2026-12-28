@@ -1,0 +1,86 @@
+{
+  "name": "Mojolicious",
+  "scopeName": "text.html.mojolicious",
+  "comment": "Follows the parser in Mojo::Template. Template syntax is injected, because it can appear anywhere: attributes, scripts, styles, even HTML comments.",
+  "injections": {
+    "L:text.html.mojolicious - (meta.embedded.block.perl, source.perl, comment.block.mojolicious)": {
+      "patterns": [
+        { "include": "#comments" },
+        { "include": "#escapes" },
+        { "include": "#line" },
+        { "include": "#tag" }
+      ]
+    }
+  },
+  "patterns": [{ "include": "text.html.derivative" }],
+  "repository": {
+    "comments": {
+      "patterns": [
+        {
+          "match": "^\\s*((%#).*)$",
+          "captures": {
+            "1": { "name": "comment.line.mojolicious" },
+            "2": { "name": "punctuation.definition.comment.mojolicious" }
+          }
+        },
+        {
+          "name": "comment.block.mojolicious",
+          "begin": "<%#",
+          "beginCaptures": { "0": { "name": "punctuation.definition.comment.begin.mojolicious" } },
+          "end": "%>",
+          "endCaptures": { "0": { "name": "punctuation.definition.comment.end.mojolicious" } }
+        }
+      ]
+    },
+    "escapes": {
+      "patterns": [
+        {
+          "match": "^\\s*(%%)",
+          "captures": { "1": { "name": "constant.character.escape.mojolicious" } }
+        },
+        {
+          "name": "constant.character.escape.mojolicious",
+          "match": "<%%|\\\\{1,2}$"
+        }
+      ]
+    },
+    "line": {
+      "comment": "Perl is matched inside a capture, so unbalanced code can never leak into the next line.",
+      "match": "^\\s*((%={0,2})(?:\\s*(end)(?!\\w))?(.*?)(?:(?<!\\w)(begin)\\s*)?)$",
+      "captures": {
+        "1": { "name": "meta.embedded.line.perl" },
+        "2": { "name": "punctuation.section.embedded.begin.mojolicious" },
+        "3": { "name": "keyword.control.mojolicious" },
+        "4": { "name": "source.perl", "patterns": [{ "include": "source.perl" }] },
+        "5": { "name": "keyword.control.mojolicious" }
+      }
+    },
+    "tag": {
+      "name": "meta.embedded.block.perl",
+      "begin": "(<%={0,2})(?:\\s*(end)(?!\\w))?",
+      "beginCaptures": {
+        "1": { "name": "punctuation.section.embedded.begin.mojolicious" },
+        "2": { "name": "keyword.control.mojolicious" }
+      },
+      "end": "(?:(?<!\\w)(begin)\\s*)?(=?%>)",
+      "endCaptures": {
+        "1": { "name": "keyword.control.mojolicious" },
+        "2": { "name": "punctuation.section.embedded.end.mojolicious" }
+      },
+      "patterns": [
+        {
+          "comment": "All lines before the one with the closing tag, \"while\" discards any Perl constructs that are still open.",
+          "contentName": "source.perl",
+          "begin": "(?!.*%>)",
+          "while": "^(?!.*%>)",
+          "patterns": [{ "include": "source.perl" }]
+        },
+        {
+          "comment": "Code in front of the closing tag, matched inside a capture so comments, strings and regexes can never swallow it.",
+          "match": ".+?(?=(?:(?<!\\w)begin\\s*)?=?%>)",
+          "captures": { "0": { "name": "source.perl", "patterns": [{ "include": "source.perl" }] } }
+        }
+      ]
+    }
+  }
+}
